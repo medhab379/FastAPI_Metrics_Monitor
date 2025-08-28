@@ -1,0 +1,69 @@
+services:
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana-data:/var/lib/grafana
+
+  loki:
+    image: grafana/loki:2.8.2
+    container_name: loki
+    command: -config.file=/etc/loki/local-config.yaml
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./loki/local-config.yaml:/etc/loki/local-config.yaml:ro
+      - ./loki-data:/loki
+
+
+  promtail:
+    image: grafana/promtail:2.8.2
+    container_name: promtail
+    command: -config.file=/etc/promtail/promtail-config.yaml
+    volumes:
+    - ./promtail-config.yaml:/etc/promtail/promtail-config.yaml:ro
+    - ./logs:/logs
+    - ./promtail-data:/promtail-data   # <--- new volume
+    ports:
+    - "9081:9080"
+    - "1514:1514"
+
+
+  tempo:
+    image: grafana/tempo:2.8.2
+    container_name: tempo
+    volumes:
+      - ./tempo/config.yaml:/etc/tempo/config.yaml
+    command: -config.file=/etc/tempo/config.yaml
+    ports:
+      - "3200:3200"
+      - "9095:9095"
+      - "4317:4317"
+      - "4318:4318"
+
+  fastapi:
+    build: ./app
+    container_name: fastapi
+    ports:
+      - "8000:8000"
+    depends_on:
+      - tempo
+      - prometheus
+
+volumes:
+  grafana-data:
