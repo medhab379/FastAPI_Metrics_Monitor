@@ -115,8 +115,6 @@ Grafana includes the following dashboards:
 
 ##  Demo Flow
 
-When showing this project in an interview/demo, you can follow this order:
-
 1. Open repo → walk through folder structure & README.
 2. Start **Docker services + FastAPI app**.
 3. Open **Prometheus** → show metrics scraping.
@@ -134,6 +132,7 @@ When showing this project in an interview/demo, you can follow this order:
 *  Kubernetes deployment version
 
 ---
+
 
 
 
